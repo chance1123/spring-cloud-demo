@@ -42,7 +42,7 @@
 
 ### 1. 启动 Zipkin（链路追踪，可选但推荐）
 
-二选一：
+三选一：
 
 ```bash
 # Docker
@@ -51,9 +51,12 @@ docker run -d --name zipkin -p 9411:9411 openzipkin/zipkin
 # 或者直接下载 jar 运行（需要 JDK 17+）
 curl -sSL https://zipkin.io/quickstart.sh | bash -s
 java -jar zipkin.jar
+
+# 桌面版docker
+如果有桌面版的docker 可以直接在里面搜索openzipkin/zipkin,然后下载下来 运行Run
+在运行之前配置好container名称、端口映射(只需要配置9411那一栏，不用管9410那一栏)，然后启动，访问http://localhost:9411就行
 ```
-# 如果有桌面版的docker，可以直接在里面搜索openzipkin/zipkin,然后下载下来，运行，
-# 在运行之前配置好container名称、端口映射(只需要配置9411那一栏，不用管9410那一栏)，然后启动，访问http://localhost:9411就行
+
 不启动 Zipkin 服务也能正常运行，只是日志里会有上报失败的警告。
 
 ### 2. 启动所有服务
@@ -82,7 +85,8 @@ java -jar user-service/build/libs/user-service-1.0.0.jar --server.port=8082
 java -jar order-service/build/libs/order-service-1.0.0.jar
 java -jar gateway/build/libs/gateway-1.0.0.jar
 ```
-# 如果是使用idea工具，也可以单独运行每个模块的启动类，效果一样，个人更建议这种
+
+如果是使用idea工具，也可以单独运行每个模块的启动类，效果一样，个人更建议这种
 
 启动后等 **20~30 秒** 让服务注册和拉取注册表，打开 http://localhost:8761 应能看到
 `USER-SERVICE(2)`、`ORDER-SERVICE`、`GATEWAY`。
