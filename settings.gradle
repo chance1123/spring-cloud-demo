@@ -1,0 +1,15 @@
+pluginManagement {
+    repositories {
+        // 国内网络可打开阿里云镜像加速
+        // maven { url 'https://maven.aliyun.com/repository/gradle-plugin' }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'spring-cloud-demo'
+
+include 'eureka-server'   // 服务注册中心        :8761
+include 'user-service'    // 服务提供者（可多实例）:8081 / 8082
+include 'order-service'   // 服务消费者          :8090  Feign + LoadBalancer + Resilience4j
+include 'gateway'         // 服务网关            :9000  Spring Cloud Gateway

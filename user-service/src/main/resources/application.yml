@@ -1,0 +1,32 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: user-service
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    registry-fetch-interval-seconds: 5
+  instance:
+    # 本地演示固定用 localhost，避免多网卡/VPN 时注册了错误的 IP
+    hostname: localhost
+    prefer-ip-address: false
+    # 同一台机器起多个实例时用端口区分
+    instance-id: ${spring.application.name}:${server.port}
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  tracing:
+    sampling:
+      probability: 1.0   # 演示用：100% 采样
+  zipkin:
+    tracing:
+      endpoint: http://localhost:9411/api/v2/spans

@@ -1,0 +1,56 @@
+server:
+  port: 8090
+
+spring:
+  application:
+    name: order-service
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 2000
+            read-timeout: 3000        # 读超时 3s，调用 /users/slow (5s) 会超时降级
+      circuitbreaker:
+        enabled: true                 # Feign 集成熔断器，fallbackFactory 才会生效
+        alphanumeric-ids:
+          enabled: true               # 熔断器名形如 UserClientgetUserLong
+      micrometer:
+        enabled: true                 # Feign 调用接入链路追踪
+    loadbalancer:
+      cache:
+        ttl: 5s                       # 本地演示缩短实例列表缓存，新实例更快生效
+    circuitbreaker:
+      resilience4j:
+        # 不另起线程执行，保证 traceId 在同一线程内透传；超时由 Feign read-timeout 控制
+        disable-thread-pool: true
+
+# 负载均衡策略：round-robin（默认，轮询） / random（随机）
+demo:
+  loadbalancer:
+    #strategy: round-robin
+    strategy: random
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    registry-fetch-interval-seconds: 5
+  instance:
+    hostname: localhost
+    prefer-ip-address: false
+    instance-id: ${spring.application.name}:${server.port}
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: http://localhost:9411/api/v2/spans
