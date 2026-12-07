@@ -28,6 +28,10 @@ public class OrderCircuitBreakerConfig {
                         .failureRateThreshold(50)                   // 失败率 >= 50% 打开熔断
                         .waitDurationInOpenState(Duration.ofSeconds(10)) // 熔断 10s 后进入半开
                         .permittedNumberOfCallsInHalfOpenState(3)   // 半开状态允许 3 次试探
+                        //  超时和熔断阈值要成对调 。Feign 的 read-timeout 是 3 秒， slow-call-duration-threshold 就该是 2 秒左右。
+                        //  如果 Feign 读超时是 10 秒而熔断慢调用阈值是 2 秒，就会出现请求一直在等、熔断器已经记了一堆慢调用的情况，两边判断标准不一致。
+                        .slowCallDurationThreshold(Duration.ofSeconds(2)) // 超过 2 秒算一次慢调用
+                        .slowCallRateThreshold(60) // 慢调用率 >= 60% 记为慢调用, 窗口内慢调用占比超 60% 就熔断
                         .build())
                 .timeLimiterConfig(TimeLimiterConfig.custom()
                         .timeoutDuration(Duration.ofSeconds(4))     // 单次调用最长 4s
